@@ -662,6 +662,17 @@ def cmd_batch(args):
     return 0 if not failed else 1
 
 
+def _relaxed_jzz_cell(same, opp):
+    """Only compare two relaxed pairs in the two-skyrmion sector."""
+    if same is None or opp is None:
+        return "--"
+    for pair in (same, opp):
+        q = pair.get("Q")
+        if not (isinstance(q, (int, float)) and abs(q + 2.0) <= 0.05):
+            return "excluded"
+    return "%.6f" % ((same["E"] - opp["E"]) / 2.0)
+
+
 def cmd_report(args):
     recs = {}
     for f in sorted(glob.glob(os.path.join(args.out, "*.json"))):
@@ -684,7 +695,8 @@ def cmd_report(args):
               (r["s"], r["a3"], r["E"], r["Q"], r["R_star"], c["ex"], c["fr"], c["a3"], c["K"], c["dip"],
                k.split("_", 2)[2], r["gmax"], r["helicity"][1], r["status"], ""))
     print()
-    print("2. J_zz(d) = [E(++) - E(+-)]/2   rigid P1 = recorded C(d)")
+    print("2. J_zz(d) = [E(++) - E(+-)]/2   rigid P1 = converged C(d)")
+    print("   Relaxed pairs require |Q + 2| <= 0.05 on both branches (excluded otherwise, -- if missing).")
     ds = sorted({round(v["d"], 3) for v in pairs.values()} | set(D_LIST))
     hdr = "  %-5s %-11s" % ("d", "rigid P1") + "".join("%-13s" % ("s=%.4f" % s) for s in S_LIST)
     print(hdr)
@@ -693,7 +705,7 @@ def cmd_report(args):
         for s in S_LIST:
             a = pairs.get("pair_s%s_d%.1f_same_single" % (stag(s), d))
             b = pairs.get("pair_s%s_d%.1f_opp_single" % (stag(s), d))
-            row += "%-13s" % (("%.6f" % ((a["E"] - b["E"]) / 2.0)) if a and b else "--")
+            row += "%-13s" % _relaxed_jzz_cell(a, b)
         print(row)
     print()
     print("   semi-rigid (relaxed profile, unnormalized superposition):")

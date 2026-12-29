@@ -60,8 +60,9 @@ monotonic. The reported values are `J_zz(d) = [E(+,+) - E(+,-)] / 2` with the tw
 
 Discretization (periodic, `n x n`, `h`):
 - Exchange channels use the Fourier symbol of the positive fourth-order periodic lattice
-  Laplacian, `lambda(k) = (4/h^2) q (1 + q/3)` with `q = sin^2(k_x h/2) + sin^2(k_y h/2)`
-  (`sin` of `pi * fftfreq` in the code). The three gradient channels are `lambda`,
+  Laplacian, `lambda(k) = (4/h^2) [q_x (1 + q_x/3) + q_y (1 + q_y/3)]` with
+  `q_i = sin^2(k_i h/2)`. The function `exchange_symbol` applies the fourth-order correction
+  separately on each axis before adding the symbols. The three gradient channels are `lambda`,
   `lambda^2`, `lambda^3`; hence `|grad m|^2 -> lambda`, `(lap m)^2 -> lambda^2`,
   `|grad lap m|^2 -> lambda^3`.
 - The dipole channel uses fourth-order finite-difference `D_x, D_y` for `sigma` and periodic
@@ -158,8 +159,9 @@ there is no same-helicity partner for a valid `J_zz`. Therefore:
 - the physical `J_zz` table contains only `d >= 3` (`30` valid entries in
   `reference/sweep256_summary.json`), and the six `d = 2` rows are kept separately under
   `excluded_rows`;
-- `relax_a3_arbitration.py report` still prints raw `(E_same - E_opp)/2` for all `d`,
-  including `d = 2`. Always filter by `Q` before interpreting.
+- `relax_a3_arbitration.py report` checks `|Q + 2| <= 0.05` on both relaxed branches at
+  each distance. It prints `excluded` if either charge fails this check or is unavailable,
+  and `--` if a branch is missing. The rigid and semirigid comparisons are separate.
 
 ### 3.4 `J_zz(d)` sign is not robust against the A3 parameter `s`
 
