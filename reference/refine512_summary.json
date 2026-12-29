@@ -1,0 +1,153 @@
+{
+ "schema": "skyrmion-numerical-tools/refine-summary-v1",
+ "source_note": "Derived from the 512^2 periodic refinement at s = 0.25 and 0.28, d = 6 (2026-12-28); raw run outputs are not committed.",
+ "grid": {
+  "n": 512,
+  "h": 0.1
+ },
+ "d": 6.0,
+ "singles": [
+  {
+   "s": 0.25,
+   "init": "bp",
+   "scale": 1.0,
+   "E": -839.850738351,
+   "Q": -0.999988,
+   "gmax": 6.76e-09,
+   "status": "etol",
+   "seconds": 1207.1
+  },
+  {
+   "s": 0.25,
+   "init": "p1",
+   "scale": 0.7,
+   "E": -839.850738351,
+   "Q": -0.999988,
+   "gmax": 1.264e-09,
+   "status": "etol",
+   "seconds": 33967.5
+  },
+  {
+   "s": 0.25,
+   "init": "p1",
+   "scale": 1.0,
+   "E": -839.850738351,
+   "Q": -0.999988,
+   "gmax": 1.243e-09,
+   "status": "etol",
+   "seconds": 1254.5
+  },
+  {
+   "s": 0.25,
+   "init": "p1",
+   "scale": 1.4,
+   "E": -839.850738351,
+   "Q": -0.999988,
+   "gmax": 1.306e-09,
+   "status": "etol",
+   "seconds": 1409.6
+  },
+  {
+   "s": 0.28,
+   "init": "bp",
+   "scale": 1.0,
+   "E": -836.072357313,
+   "Q": -0.99999,
+   "gmax": 1.489e-09,
+   "status": "etol",
+   "seconds": 6514.7
+  },
+  {
+   "s": 0.28,
+   "init": "p1",
+   "scale": 0.7,
+   "E": -836.072357313,
+   "Q": -0.99999,
+   "gmax": 1.28e-09,
+   "status": "etol",
+   "seconds": 2251.0
+  },
+  {
+   "s": 0.28,
+   "init": "p1",
+   "scale": 1.0,
+   "E": -836.072357313,
+   "Q": -0.99999,
+   "gmax": 1.606e-09,
+   "status": "etol",
+   "seconds": 3777.6
+  },
+  {
+   "s": 0.28,
+   "init": "p1",
+   "scale": 1.4,
+   "E": -836.072357313,
+   "Q": -0.99999,
+   "gmax": 1.586e-09,
+   "status": "etol",
+   "seconds": 6354.6
+  }
+ ],
+ "pairs": [
+  {
+   "s": 0.25,
+   "d": 6.0,
+   "hel": "opp",
+   "E": -827.758944211,
+   "Q": -1.999975,
+   "gmax": 1.354e-09,
+   "status": "etol",
+   "seconds": 2393.4
+  },
+  {
+   "s": 0.25,
+   "d": 6.0,
+   "hel": "same",
+   "E": -827.677421675,
+   "Q": -1.999977,
+   "gmax": 3.066e-08,
+   "status": "etol",
+   "seconds": 2606.4
+  },
+  {
+   "s": 0.28,
+   "d": 6.0,
+   "hel": "opp",
+   "E": -820.134160039,
+   "Q": -1.99998,
+   "gmax": 2.879e-08,
+   "status": "etol",
+   "seconds": 2167.2
+  },
+  {
+   "s": 0.28,
+   "d": 6.0,
+   "hel": "same",
+   "E": -820.211605043,
+   "Q": -1.999981,
+   "gmax": 1.483e-09,
+   "status": "etol",
+   "seconds": 2114.1
+  }
+ ],
+ "jzz_valid": [
+  {
+   "s": 0.25,
+   "d": 6.0,
+   "Jzz": 0.040761268,
+   "Jzz_256": 0.040930152,
+   "rel_change_vs_256": -0.004126
+  },
+  {
+   "s": 0.28,
+   "d": 6.0,
+   "Jzz": -0.038722502,
+   "Jzz_256": -0.038621515,
+   "rel_change_vs_256": -0.002615
+  }
+ ],
+ "notes": [
+  "Refinement checks only d = 6 at s = 0.25 and s = 0.28; the 256^2 J_zz values are reproduced within 0.5% relative change.",
+  "All 512^2 outputs have status etol and |g|max <= 3.1e-8. One single run (p1, scale 0.7, s = 0.25) took 33967.5 s (about 9.4 h) on a contended machine; the other single runs took 19-109 min and pair runs 35-43 min."
+ ]
+}
