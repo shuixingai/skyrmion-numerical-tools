@@ -66,7 +66,8 @@ python checks/static_check.py
 # 1. Fast periodic-discretization self-test (~seconds; 64^2 smoke)
 python relax_a3_arbitration.py selftest-periodic
 
-# 2. Reference 1D profile (writes ./monomer_radial_1d_profile.txt, overwrites the committed copy)
+# 2. Reference 1D profile (writes ./monomer_radial_1d_profile.txt, overwrites the committed copy;
+#    tens of minutes on CPU)
 python monomer_radial_1d.py
 
 # 3. Extended read-only regression of the 1D profile (about 22 min)

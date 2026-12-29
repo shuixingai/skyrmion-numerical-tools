@@ -199,7 +199,7 @@ realization would require a much smaller `|A2| / (A R0^2)` or a lattice-scale tr
 |---|---|---|---|
 | Static audit (hashes, AST, table consistency) | `python checks/static_check.py` | instant | PASS (see script) |
 | Periodic discretization self-test | `python relax_a3_arbitration.py selftest-periodic` | seconds | PASS (64^2) |
-| 1D radial solver self-checks + profile | `python monomer_radial_1d.py` | minutes | see section 1A |
+| 1D radial solver self-checks + profile | `python monomer_radial_1d.py` | tens of minutes on CPU | see section 1A |
 | 1D independent regression C1-C7 | `python check_monomer_radial.py` | about 22 min | C1-C6 PASS, C7 INFO |
 | Profile -> coefficient table | `python skyrmion_radial_profile_coeffs.py` | about 4 min | reference CSV reproduced |
 | 256^2 relaxation sweep | `relax_a3_arbitration.py batch --stage 1/2` | per point seconds-minutes | 6 singles + 6 semirigid + 72 pairs |
