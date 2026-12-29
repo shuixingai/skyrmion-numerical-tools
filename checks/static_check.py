@@ -132,14 +132,17 @@ try:
     jzz = sw["jzz_valid"]
     excluded = sw["excluded_rows"]
     errs = []
-    if len(s_vals) != 6 or len(d_vals) != 6:
-        errs.append("unexpected s/d grid: %d x %d" % (len(s_vals), len(d_vals)))
+    if len(s_vals) != 6 or len(set(s_vals)) != 6 or sorted(d_vals) != [2, 3, 4, 5, 6, 8]:
+        errs.append("unexpected s/d grid: %s x %s" % (s_vals, d_vals))
     if len(pairs) != 6 * 6 * 2:
         errs.append("expected 72 pair records, got %d" % len(pairs))
     if len(jzz) != 6 * 5:
         errs.append("expected 30 valid J_zz entries (d>=3), got %d" % len(jzz))
-    if len(excluded) != 6 or any(abs(e["d"] - 2.0) > 1e-9 for e in excluded):
-        errs.append("expected 6 excluded d=2 rows")
+    valid_grid = {(s, d) for s in s_vals for d in d_vals if d >= 3}
+    if {(r["s"], r["d"]) for r in jzz} != valid_grid:
+        errs.append("valid J_zz rows do not cover the d>=3 grid")
+    if len(excluded) != 6 or {(r["s"], r["d"]) for r in excluded} != {(s, 2) for s in s_vals}:
+        errs.append("expected one excluded d=2 row per s")
     by = {}
     for p in pairs:
         key = (round(float(p["s"]), 6), float(p["d"]), p["hel"])
@@ -150,8 +153,9 @@ try:
             errs.append("non-converged status %s at %s" % (p["status"], key))
         if not (isinstance(p["gmax"], (int, float)) and p["gmax"] <= 1e-6):
             errs.append("large gmax %s at %s" % (p["gmax"], key))
-        if abs(p["Q"]) < 1.5:
-            pass  # allowed only for excluded d=2 same; verified below
+        in_sector = abs(p["Q"] + 2.0) <= 0.05
+        if p["sector_ok"] != in_sector:
+            errs.append("sector_ok disagrees with Q at %s" % (key,))
     for row in jzz:
         key_s = (round(float(row["s"]), 6), float(row["d"]), "same")
         key_o = (round(float(row["s"]), 6), float(row["d"]), "opp")
@@ -161,15 +165,24 @@ try:
         a, b = by[key_s], by[key_o]
         if float(row["d"]) < 3.0:
             errs.append("valid J_zz with d < 3: %s" % (row,))
-        if abs(a["Q"] + 2.0) > 0.05 or abs(b["Q"] + 2.0) > 0.05:
+        if not (a["sector_ok"] and b["sector_ok"]):
             errs.append("valid J_zz outside Q~-2 sector at s=%s d=%s" % (row["s"], row["d"]))
         expect = (a["E"] - b["E"]) / 2.0
-        if abs(expect - row["Jzz"]) > 1e-7:
+        if not math.isclose(expect, row["Jzz"], rel_tol=0, abs_tol=1e-7):
             errs.append("J_zz mismatch at s=%s d=%s: %.9f vs %.9f" % (row["s"], row["d"], row["Jzz"], expect))
     for row in excluded:
-        a = by.get((round(float(row["s"]), 6), float(row["d"]), "same"))
-        if a is None or not (row["Q_same"] < -0.9 and row["Q_same"] > -1.1):
-            errs.append("excluded d=2 same branch does not have Q~-1 at s=%s" % row["s"])
+        s = round(float(row["s"]), 6)
+        a, b = by.get((s, 2.0, "same")), by.get((s, 2.0, "opp"))
+        if a is None or b is None:
+            errs.append("missing excluded pair at d=2 s=%s" % s)
+            continue
+        if not (-1.1 < a["Q"] < -0.9 and b["sector_ok"]):
+            errs.append("expected Q_same~-1 and Q_opp~-2 at d=2 s=%s" % s)
+        if row["Q_same"] != a["Q"] or row["Q_opp"] != b["Q"]:
+            errs.append("excluded charges disagree with pair records at d=2 s=%s" % s)
+        raw = (a["E"] - b["E"]) / 2.0
+        if not math.isclose(raw, row["Jzz_raw_not_physics"], rel_tol=0, abs_tol=1e-7):
+            errs.append("excluded raw half-difference mismatch at d=2 s=%s" % s)
     if errs:
         fail("sweep256-summary", "; ".join(errs[:5]))
     else:

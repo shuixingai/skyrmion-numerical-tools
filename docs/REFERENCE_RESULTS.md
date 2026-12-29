@@ -129,6 +129,7 @@ python relax_a3_arbitration.py --out relax_a3_out_512 --n 512 --h 0.1 pair --s 0
 Notes:
 - `pair --init single` loads `single_s<s>_p1.json` from the same `--out`; run `single` or
   `batch --stage 1` first.
-- `report` prints raw `(E_same - E_opp)/2` for every `d`, including the invalid `d = 2`.
+- The relaxed table in `report` checks both charges before printing `(E_same - E_opp)/2`.
+  All six `d = 2` comparisons in the reference sweep appear as `excluded`.
 - Do not commit regenerated outputs under `results/` or `relax_a3_out*/`; update
   `reference/*` and `reference/MANIFEST.sha256` only deliberately.
