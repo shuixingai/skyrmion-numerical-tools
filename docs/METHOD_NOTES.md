@@ -159,9 +159,11 @@ there is no same-helicity partner for a valid `J_zz`. Therefore:
 - the physical `J_zz` table contains only `d >= 3` (`30` valid entries in
   `reference/sweep256_summary.json`), and the six `d = 2` rows are kept separately under
   `excluded_rows`;
-- `relax_a3_arbitration.py report` checks `|Q + 2| <= 0.05` on both relaxed branches at
-  each distance. It prints `excluded` if either charge fails this check or is unavailable,
-  and `--` if a branch is missing. The rigid and semirigid comparisons are separate.
+- `relax_a3_arbitration.py report` checks `|Q + 2| <= 0.05` and convergence on both relaxed
+  branches at each distance. It prints `excluded` if either charge fails this check or is
+  unavailable, `not_converged` if either branch has `status` not in `gtol`/`etol` and
+  `gmax >= 1e-8` (the same criterion the `pair`/`single` exit code uses), and `--` if a branch
+  is missing. The rigid and semirigid comparisons are separate.
 
 ### 3.4 `J_zz(d)` sign is not robust against the A3 parameter `s`
 

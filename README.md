@@ -117,9 +117,11 @@ the current directory.
    channels in energy, gradient and preconditioner. `selftest-periodic` checks constant/Nyquist
    energies, finite differences, Hessian-vector products, stability and a 64^2 smoke solve.
 3. **`d = 2` same-helicity is not a two-skyrmion state.** For every `s`, it relaxes to `Q ~ -1`
-   (`d_eff ~ 3.4`). The relaxed table in `report` marks a comparison as `excluded` unless both
-   branches satisfy `|Q + 2| <= 0.05`. A missing pair is shown as `--`. The raw half-differences
-   remain available in `reference/sweep256_summary.json` under `excluded_rows`.
+   (`d_eff ~ 3.4`). The relaxed table in `report` prints a number only when both branches are in
+   the two-skyrmion sector (`|Q + 2| <= 0.05`) and both converged (`status` `gtol`/`etol`, or
+   `gmax < 1e-8`); otherwise it marks the cell `excluded` / `not_converged`. A missing pair is
+   shown as `--`. The raw half-differences remain available in
+   `reference/sweep256_summary.json` under `excluded_rows`.
 4. **`J_zz` sign is not robust against `A3` in the intermediate range.** At `d = 3` it turns
    positive at `s = 0.40`, at `d = 4` it turns negative at `s = 0.40`, at `d = 5` it crosses near
    `s = 0.30`; `d = 6` is non-monotonic. A 512^2 check at `d = 6` (`s = 0.25, 0.28`) agrees with

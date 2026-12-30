@@ -662,14 +662,28 @@ def cmd_batch(args):
     return 0 if not failed else 1
 
 
+def _pair_converged(pair):
+    """Same criterion the pair commands use for the exit code (cmd_pair / cmd_single)."""
+    return pair.get("status") in ("gtol", "etol") or (
+        isinstance(pair.get("gmax"), (int, float)) and pair["gmax"] < 1e-8
+    )
+
+
 def _relaxed_jzz_cell(same, opp):
-    """Only compare two relaxed pairs in the two-skyrmion sector."""
+    """Only compare two relaxed pairs in the two-skyrmion sector.
+
+    Order of checks: missing -> "--"; either branch not converged -> "not_converged";
+    either branch not in the two-skyrmion sector (|Q + 2| > 0.05) -> "excluded".
+    """
     if same is None or opp is None:
         return "--"
     for pair in (same, opp):
         q = pair.get("Q")
         if not (isinstance(q, (int, float)) and abs(q + 2.0) <= 0.05):
             return "excluded"
+    for pair in (same, opp):
+        if not _pair_converged(pair):
+            return "not_converged"
     return "%.6f" % ((same["E"] - opp["E"]) / 2.0)
 
 
@@ -696,7 +710,8 @@ def cmd_report(args):
                k.split("_", 2)[2], r["gmax"], r["helicity"][1], r["status"], ""))
     print()
     print("2. J_zz(d) = [E(++) - E(+-)]/2   rigid P1 = converged C(d)")
-    print("   Relaxed pairs require |Q + 2| <= 0.05 on both branches (excluded otherwise, -- if missing).")
+    print("   Relaxed pairs require |Q + 2| <= 0.05 and convergence on both branches")
+    print("   (excluded = outside the two-skyrmion sector; not_converged = status not gtol/etol and gmax >= 1e-8; -- = missing).")
     ds = sorted({round(v["d"], 3) for v in pairs.values()} | set(D_LIST))
     hdr = "  %-5s %-11s" % ("d", "rigid P1") + "".join("%-13s" % ("s=%.4f" % s) for s in S_LIST)
     print(hdr)
